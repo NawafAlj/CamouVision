@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CamouVision – Security Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    /* ============================
+       GLOBAL THEME
+    ============================ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, sans-serif;
+    }
+    body {
+      background: #0b1420;
+      color: #f5f5f5;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #1f2933;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+    }
+    header h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    header .subtitle {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+    header .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #022c22;
+      color: #bbf7d0;
+      border: 1px solid #16a34a33;
+    }
+
+    /* ============================
+       DASHBOARD LAYOUT
+    ============================ */
+    main.dashboard {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr;
+      gap: 16px;
+      padding: 16px 20px 24px;
+    }
+    @media (max-width: 1000px) {
+      main.dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 14px;
+      border: 1px solid #1f2937;
+      padding: 14px 14px 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .card-subtitle {
+      font-size: 11px;
+      opacity: 0.6;
+      margin-top: 2px;
+    }
+
+    /* ============================
+       VIDEO PANEL
+    ============================ */
+    .video-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      border: 1px solid #1f2937;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+    .video-overlay-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #0f172a99;
+      border: 1px solid #1f2937;
+    }
+    .video-overlay-status {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+
+    /* ============================
+       STATS GRID
+    ============================ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-card {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      padding: 8px;
+    }
+    .stat-label {
+      font-size: 11px;
+      opacity: 0.6;
+      margin-bottom: 3px;
+    }
+    .stat-value {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .stat-chip {
+      margin-top: 3px;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #111827;
+      display: inline-block;
+      opacity: 0.8;
+    }
+
+    /* ============================
+       TARGET TABLE
+    ============================ */
+    table { width:100%; border-collapse: collapse; font-size:12px; margin-top:4px; }
+    th, td {
+      padding: 6px 4px;
+      border-bottom: 1px solid #111827;
+      text-align: left;
+    }
+    th { opacity: 0.7; font-weight: 500; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill { padding:2px 6px; border-radius:999px; font-size:10px; display:inline-block; }
+    .pill-low { background:#022c22; color:#6ee7b7; }
+    .pill-med { background:#1f2937; color:#fde68a; }
+    .pill-high { background:#450a0a; color:#fecaca; }
+
+    /* ============================
+       ALERTS
+    ============================ */
+    .alerts-list {
+      display:flex; flex-direction:column;
+      gap:6px; margin-top:6px;
+      max-height:180px; overflow-y:auto;
+    }
+    .alert-item {
+      border-radius:10px; border:1px solid #1f2937;
+      padding:6px 8px; font-size:11px;
+      background:#020617; display:flex; flex-direction:column; gap:2px;
+    }
+    .alert-critical { border-color:#7f1d1d; }
+
+    /* ============================
+       IMAGE PANELS
+    ============================ */
+    .image-panel {
+      border-radius:12px; border:1px solid #1f2937;
+      background: radial-gradient(circle at top, #111827, #020617);
+      height:220px; display:flex; align-items:center; justify-content:center;
+      overflow:hidden; position:relative;
+    }
+    .image-panel img {
+      max-width:100%; max-height:100%; object-fit:contain; display:block;
+    }
+    .img-placeholder { color:#6b7280; font-size:12px; }
+
+    .meta-row { display:flex; justify-content:space-between; font-size:11px; margin-top:2px; }
+    .meta-label { opacity:0.7; }
+    .meta-value { font-weight:500; }
+
+    .upload-row {
+      margin-bottom:8px; display:flex; gap:8px; align-items:center;
+      font-size:11px;
+    }
+    .upload-btn {
+      padding:5px 10px; border-radius:99px; border:none;
+      background:#1d4ed8; color:#e5e7eb; cursor:pointer; font-size:11px;
+    }
+    .upload-btn:disabled { opacity:0.4; cursor:default; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================
+       HEADER
+  ============================ -->
+  <header>
+    <div>
+      <h1>CamouVision – Security Dashboard</h1>
+      <div class="subtitle">Live monitoring · AI-powered threat detection</div>
+    </div>
+    <div class="status-pill" id="systemStatus">SYSTEM ONLINE · OPERATIONAL</div>
+  </header>
+
+  <!-- ============================
+       MAIN DASHBOARD GRID
+  ============================ -->
+  <main class="dashboard">
+
+    <!-- LEFT SIDE -->
+    <section>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Live Camera Feed</div>
+            <div class="card-subtitle" id="live-camera-source">
+              Coming Soon — Drone / Tower Live Feed
+            </div>
+          </div>
+          <div style="font-size:11px; opacity:0.7;">(Simulated)</div>
+        </div>
+
+        <div class="video-container">
+          <div class="video-overlay-tag" id="live-env-label">Environment: –</div>
+          <div class="video-overlay-status" id="live-threat-pill">THREAT LEVEL: LOW</div>
+          <span id="videoPlaceholder">Awaiting live stream…</span>
+        </div>
+
+        <!-- SELECTED TARGET -->
+        <div class="selected-target" id="selectedTargetBox" style="margin-top:10px;">
+          <div id="selected-target-id" style="font-weight:500;">No active targets.</div>
+          <div class="selected-row"><span class="selected-label">Environment</span>
+            <span class="selected-value" id="selected-target-env">–</span></div>
+          <div class="selected-row"><span class="selected-label">Threat</span>
+            <span class="selected-value" id="selected-target-threat">–</span></div>
+          <div class="selected-row"><span class="selected-label">Detections</span>
+            <span class="selected-value" id="selected-target-type">–</span></div>
+          <div class="selected-row"><span class="selected-label">Confidence</span>
+            <span class="selected-value" id="selected-target-confidence">–</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE -->
+    <section>
+      <!-- STATS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Operational Overview</div>
+            <div class="card-subtitle">Real-time detections across sources</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Detections</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-chip" id="statSources">No sources</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">High-Risk Targets</div>
+            <div class="stat-value" id="statHigh">0</div>
+            <div class="stat-chip">HIGH threat events</div>
+          </div>
+
+          <div class="stat-card stat-danger">
+            <div class="stat-label">Active Alerts</div>
+            <div class="stat-value" id="statAlerts">0</div>
+            <div class="stat-chip">Critical only</div>
+          </div>
+        </div>
+
+        <!-- TARGETS TABLE -->
+        <div style="margin-top:8px;">
+          <div class="card-title">Current Environments</div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Env</th><th>Detections</th><th>Threat</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="targetsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="card" style="margin-top:10px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Alerts</div>
+            <div class="card-subtitle">Critical or medium risk</div>
+          </div>
+        </div>
+
+        <div class="alerts-list" id="alertsList">
+          <span class="empty-text">No alerts.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM GRID -->
+    <section class="bottom-grid">
+      <!-- LAST MOBILE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Last Mobile Capture</div>
+            <div class="card-subtitle">From iOS app</div>
+          </div>
+        </div>
+
+        <div class="image-panel">
+          <img id="mobile-img" style="display:none;">
+          <span class="img-placeholder" id="mobile-placeholder">Awaiting capture…</span>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div class="meta-row"><span class="meta-label">Environment</span>
+            <span class="meta-value" id="mobile-env">–</span></div>
+          <div class="meta-row"><span class="meta-label">Threat</span>
+            <span class="meta-value" id="mobile-threat">–</span></div>
+          <div class="meta-row"><span class="meta-label">Time</span>
+            <span class="meta-value" id="mobile-time">–</span></div>
+        </div>
+      </div>
+
+      <!-- Threat Status Panel -->
+      <div id="threat-panel" class="card">
+        <div class="card-title">Threat Status</div>
+        <p>Level: <span id="threat-level">--</span></p>
+        <p>Object: <span id="object-type">--</span></p>
+        <p>Detections: <span id="num-dets">--</span></p>
+        <p>Track ID: <span id="track-id">--</span></p>
+        <p>Confidence: <span id="confidence">--</span>%</p>
+      </div>
+
+      <!-- LAST BROWSER UPLOAD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Last Browser Upload</div>
+            <div class="card-subtitle">Upload from dashboard</div>
+          </div>
+        </div>
+
+        <div class="upload-row">
+          <input type="file" id="browserFileInput" accept="image/*,video/*" />
+          <button class="upload-btn" id="browserUploadBtn">Send</button>
+          <span id="browserUploadStatus" style="opacity:0.7;"></span>
+        </div>
+
+        <div class="image-panel">
+          <img id="browser-img" style="display:none;">
+          <span class="img-placeholder" id="browser-placeholder">No upload yet.</span>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div class="meta-row"><span class="meta-label">Env</span>
+            <span class="meta-value" id="browser-env">–</span></div>
+          <div class="meta-row"><span class="meta-label">Threat</span>
+            <span class="meta-value" id="browser-threat">–</span></div>
+          <div class="meta-row"><span class="meta-label">Time</span>
+            <span class="meta-value" id="browser-time">–</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================
+       JAVASCRIPT LOGIC
+  ============================ -->
+  <script>
+    /* ----------------------------------------
+       ENDPOINTS
+    ---------------------------------------- */
+    const SUMMARY_URL = "http://127.0.0.1:8080/summary";
+    const PREDICT_URL = "http://127.0.0.1:8080/predict_v5";
+
+    // summary baseline (from backend)
+    let baseSummary = {
+      totalDetections: 0,
+      highRiskTargets: 0,
+      activeAlerts: 0,
+      avgConfidence: null,
+      envDist: {}
+    };
+    // extra detections from dashboard uploads
+    let browserExtraDetections = 0;
+
+    /* ----------------------------------------
+       FETCH SUMMARY
+    ---------------------------------------- */
+    async function fetchSummary() {
+      try {
+        const res = await fetch(SUMMARY_URL);
+        if (!res.ok) return;
+        const api = await res.json();
+
+        baseSummary.totalDetections = api.total_detections ?? 0;
+        baseSummary.highRiskTargets = api.high_threat_count ?? 0;
+        baseSummary.activeAlerts = api.active_alerts ?? 0;
+        baseSummary.avgConfidence =
+          api.avg_confidence != null ? Math.round(api.avg_confidence) : null;
+        baseSummary.envDist = api.environment_distribution || {};
+
+        renderStatsCombined();
+        renderTargets(api);
+        renderAlerts(api);
+
+        if (api.last_mobile_capture)
+          renderPrediction("mobile", api.last_mobile_capture);
+
+        if (api.last_browser_upload)
+          renderPrediction("browser", api.last_browser_upload);
+
+      } catch (e) {
+        console.error("SUMMARY error", e);
+      }
+    }
+
+    /* ----------------------------------------
+       RENDER STATS
+    ---------------------------------------- */
+    function renderStatsCombined() {
+      const total = baseSummary.totalDetections + browserExtraDetections;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statHigh").textContent = baseSummary.highRiskTargets;
+      document.getElementById("statAlerts").textContent = baseSummary.activeAlerts;
+
+      const sources = Object.keys(baseSummary.envDist);
+      let chip = sources.length ? sources.join(" · ") : "No sources";
+      if (baseSummary.avgConfidence != null)
+        chip += ` · Avg conf: ${baseSummary.avgConfidence}%`;
+      document.getElementById("statSources").textContent = chip;
+
+      // Update system pill
+      const sys = document.getElementById("systemStatus");
+      if (baseSummary.activeAlerts > 0) {
+        sys.textContent = "SYSTEM ONLINE · ALERT";
+        sys.style.background = "#451a03";
+        sys.style.borderColor = "#ea580c55";
+        sys.style.color = "#fed7aa";
+      } else {
+        sys.textContent = "SYSTEM ONLINE · OPERATIONAL";
+        sys.style.background = "#022c22";
+        sys.style.borderColor = "#16a34a55";
+        sys.style.color = "#bbf7d0";
+      }
+    }
+
+    /* ----------------------------------------
+       TARGETS FROM SUMMARY
+    ---------------------------------------- */
+    function renderTargets(api) {
+      const tbody = document.getElementById("targetsTable");
+      tbody.innerHTML = "";
+      const dist = api.environment_distribution || {};
+
+      if (!Object.keys(dist).length) {
+        tbody.innerHTML =
+          `<tr><td colspan="5" class="empty-text">No environments yet.</td></tr>`;
+        return;
+      }
+
+      Object.entries(dist).forEach(([env, count]) => {
+        const threat = baseSummary.highRiskTargets > 0 ? "HIGH" : "LOW";
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${env.toUpperCase()}</td>
+            <td>${env}</td>
+            <td>${count}</td>
+            <td><span class="pill ${threat==='HIGH'?'pill-high':'pill-low'}">${threat}</span></td>
+            <td>${count > 0 ? "LIVE" : "—"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    /* ----------------------------------------
+       ALERTS PANEL
+    ---------------------------------------- */
+    function renderAlerts(api) {
+      const list = document.getElementById("alertsList");
+      list.innerHTML = "";
+      const alerts = api.alerts || [];
+
+      if (!alerts.length) {
+        list.innerHTML = `<span class="empty-text">No alerts.</span>`;
+        return;
+      }
+
+      alerts.forEach(a => {
+        const div = document.createElement("div");
+        div.className = "alert-item" + (a.severity==="CRITICAL" ? " alert-critical":"");
+        div.innerHTML = `
+          <div class="alert-top">
+            <span class="alert-title">${a.title}</span>
+            <span class="alert-time">${a.time}</span>
+          </div>
+          <div>${a.description}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    /* ----------------------------------------
+       RENDER IMAGE PANELS
+    ---------------------------------------- */
+    function renderPrediction(source, pred) {
+      const best =
+        pred.boxed_overlay_base64 ||
+        pred.heatmap_overlay_base64 ||
+        pred.original_base64;
+
+      const prefix = source === "mobile" ? "mobile" : "browser";
+
+      const img = document.getElementById(prefix + "-img");
+      const ph = document.getElementById(prefix + "-placeholder");
+
+      if (best) {
+        img.src = "data:image/png;base64," + best;
+        img.style.display = "block";
+        ph.style.display = "none";
+      }
+
+      document.getElementById(prefix + "-env").textContent = pred.environment;
+      document.getElementById(prefix + "-threat").textContent = pred.threat_level;
+      document.getElementById(prefix + "-time").textContent = pred.timestamp;
+
+      // selected target from mobile
+      if (source === "mobile") updateSelectedTarget(pred);
+    }
+
+    /* ----------------------------------------
+       SELECTED TARGET (Top-left card)
+    ---------------------------------------- */
+    function updateSelectedTarget(pred) {
+      document.getElementById("selected-target-id").textContent =
+        `Selected Target – ${pred.environment}`;
+      document.getElementById("selected-target-env").textContent = pred.environment;
+      document.getElementById("selected-target-threat").textContent = pred.threat_level;
+      document.getElementById("selected-target-type").textContent =
+        `Detections: ${pred.num_detections}`;
+      document.getElementById("selected-target-confidence").textContent =
+        `${Math.round(pred.confidence)}%`;
+
+      const pill = document.getElementById("live-threat-pill");
+      pill.textContent = `THREAT LEVEL: ${pred.threat_level}`;
+      const envLbl = document.getElementById("live-env-label");
+      envLbl.textContent = `Environment: ${pred.environment}`;
+    }
+
+    /* ----------------------------------------
+       UPLOAD FROM BROWSER → predict_v5
+    ---------------------------------------- */
+    async function uploadFromBrowser(file) {
+      const status = document.getElementById("browserUploadStatus");
+      const btn = document.getElementById("browserUploadBtn");
+
+      if (!file) {
+        status.textContent = "Select file first.";
+        return;
+      }
+
+      const form = new FormData();
+      form.append("file", file, file.name);
+
+      status.textContent = "Analyzing…";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(PREDICT_URL, { method: "POST", body: form });
+        const pred = await res.json();
+
+        renderPrediction("browser", pred);
+
+        // add to stats locally
+        browserExtraDetections += pred.num_detections || 0;
+
+        // update threat panel
+        document.getElementById("threat-level").textContent = pred.threat_level;
+        document.getElementById("object-type").textContent = pred.object_type || "--";
+        document.getElementById("num-dets").textContent = pred.num_detections;
+        document.getElementById("track-id").textContent = pred.track_id || "--";
+        document.getElementById("confidence").textContent = pred.confidence;
+
+        renderStatsCombined();
+        status.textContent = "Done ✔";
+
+      } catch (e) {
+        status.textContent = "Upload failed.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ----------------------------------------
+       BOOTSTRAP
+    ---------------------------------------- */
+    document.addEventListener("DOMContentLoaded", () => {
+      const input = document.getElementById("browserFileInput");
+      const btn = document.getElementById("browserUploadBtn");
+
+      btn.onclick = () => uploadFromBrowser(input.files?.[0]);
+
+      fetchSummary();
+      setInterval(fetchSummary, 15000);
+    });
+  </script>
+</body>
+</html>

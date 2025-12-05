@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+tensorflow==2.16.1
+ultralytics
+opencv-python-headless
+pillow

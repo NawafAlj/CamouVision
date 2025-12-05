@@ -1,0 +1,89 @@
+# -------------------------
+# PYTHON IGNORE RULES
+# -------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+*.pickle
+
+# Virtual environments
+venv/
+env/
+*.env
+*.venv
+
+# Byte-compiled / cached
+.cache/
+.ipynb_checkpoints/
+
+# -------------------------
+# ML / DL MODELS & DATA
+# -------------------------
+# Model weights (DO NOT PUSH)
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.keras
+*.tflite
+*.onnx
+*.pb
+*.ckpt*
+models/*
+
+# Datasets
+data/
+dataset/
+*.zip
+*.tar.gz
+
+# TF records / checkpoints
+checkpoint/
+logs/tensorboard/
+
+# Ultralytics runs folder
+runs/
+runs/*
+
+# -------------------------
+# APPLICATION LOGS
+# -------------------------
+logs/
+*.log
+logs/*.json
+logs/*.jsonl
+
+# -------------------------
+# FRONTEND BUILD FILES
+# -------------------------
+# If you ever build JS frontend
+node_modules/
+dist/
+build/
+
+# -------------------------
+# EDITOR / SYSTEM FILES
+# -------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# -------------------------
+# DOCKER IGNORE
+# -------------------------
+*.bak
+*.tmp
+
+# -------------------------
+# PRIVATE CONFIG
+# -------------------------
+# API keys / credentials (never push)
+*.key
+*.pem
+*.crt
+*.config
+secrets.*
